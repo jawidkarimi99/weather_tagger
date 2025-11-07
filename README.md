@@ -1,6 +1,6 @@
 # Weather Tagger
 
-This project is part of my **Weather Recognition System (Internship Project)**.
+This project is part of  **Weather Recognition System **.
 
 The goal of this repository is to develop an **efficient tagging function** that:
 
@@ -23,3 +23,4 @@ weather_tagger/
 ├── models/            # (future) model weight files
 └── sample_images/     # test images
 ```
+Run the project in terminal using: "python demo.py"
