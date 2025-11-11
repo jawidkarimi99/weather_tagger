@@ -1,0 +1,8 @@
+{
+    "input_folder": "sample_images",
+    "processed_folder": "processed",
+    "log_file": "logs/batch_log.csv",
+    "mode": "ml",
+    "confidence_threshold": 0.1,
+    "interval_sec": 60
+  }
