@@ -1,0 +1,9 @@
+filename,mode,weather_tags,object_tags,confidence,inference_time_sec
+sample_img8.jpg,ml,other,car,0.88,0.437
+sample_img1.jpg,ml,other,,0.43,0.106
+sample_img3.jpg,ml,other,,0.16,0.108
+sample_img7.jpg,ml,other,,0.2,0.109
+sample_img6.jpg,ml,other,,0.1,0.11
+sample_img4.jpg,ml,other,,0.53,0.109
+sample_img5.jpg,ml,other,,0.09,0.105
+sampe_img2.jpg,ml,other,,0.39,0.123

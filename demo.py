@@ -1,50 +1,69 @@
 """
 demo.py
-
-Test script for the Weather Tagger module.
-
-This script:
-- Looks for images inside the 'sample_images/' folder.
-- Calls tag_image() from tagger.py for each one.
-- Prints the resulting weather and object tags.
+-------
+Runs the weather + object tagging pipeline on sample images.
+Logs results with timing into inference_log.csv
 """
 
 from pathlib import Path
+import csv
+import time
 from tagger import tag_image
 
 
 def main():
-    print("🔹 demo.py starting...")
+    print("\n🔹 demo.py starting with timing and logging...")
 
     sample_dir = Path("sample_images")
-    print("🔹 Looking in folder:", sample_dir.resolve())
-
-    # Find all .jpg and .png images
     image_paths = list(sample_dir.glob("*.jpg")) + \
         list(sample_dir.glob("*.png"))
-    print(f"🔹 Found {len(image_paths)} image(s):",
-          [p.name for p in image_paths])
 
     if not image_paths:
-        print("❌ No images found in sample_images/.")
-        print("   ➜ Add some .jpg or .png files there and run this script again.")
+        print("❌ No images found in sample_images/. Add .jpg or .png files and rerun.")
         return
 
-    for path in image_paths:
-        try:
-            print(f"\n➡ Processing {path.name} ...")
-            tags = tag_image(str(path))
-            weather = tags.get("weather_tags", [])
-            objects = tags.get("object_tags", [])
-            raw = tags.get("raw", {})
-            print(
-                f"✅ {path.name} -> weather={weather}, objects={objects}, raw={raw}")
-        except Exception as e:
-            print(f"❌ Error processing {path.name}: {e}")
+    log_path = Path("inference_log.csv")
+    with open(log_path, "w", newline="") as csvfile:
+        fieldnames = [
+            "filename",
+            "mode",
+            "weather_tags",
+            "object_tags",
+            "confidence",
+            "inference_time_sec",
+        ]
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
 
-    print("\n🏁 Done! All images processed.")
+        for img_path in image_paths:
+            start = time.time()
+            try:
+                result = tag_image(str(img_path), mode="ml")
+                elapsed = round(time.time() - start, 3)
+
+                weather = result.get("weather_tags", [])
+                objects = result.get("object_tags", [])
+                conf = result["raw"].get("confidence", 0.0)
+
+                print(
+                    f"✅ {img_path.name}: {weather} ({conf*100:.1f}%), "
+                    f"objects={objects}, time={elapsed}s"
+                )
+
+                writer.writerow({
+                    "filename": img_path.name,
+                    "mode": "ml",
+                    "weather_tags": ", ".join(weather),
+                    "object_tags": ", ".join(objects),
+                    "confidence": conf,
+                    "inference_time_sec": elapsed,
+                })
+
+            except Exception as e:
+                print(f"❌ Error processing {img_path.name}: {e}")
+
+    print(f"\n🏁 Done! Logged results saved to {log_path.resolve()}")
 
 
 if __name__ == "__main__":
-    print("🔹 __main__ block reached")
     main()
